@@ -1,0 +1,257 @@
+[
+    {
+        "id": "tab_tugas",
+        "type": "tab",
+        "label": "Tugas Individu - Relay & PWM",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "t_in_suhu",
+        "type": "mqtt in",
+        "z": "tab_tugas",
+        "name": "Suhu dari Python",
+        "topic": "iot/2410020059/sensor/suhu",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "mqtt_broker_tugas",
+        "inputs": 0,
+        "x": 180,
+        "y": 100,
+        "wires": [
+            [
+                "t_fn_parse"
+            ]
+        ]
+    },
+    {
+        "id": "t_fn_parse",
+        "type": "function",
+        "z": "tab_tugas",
+        "name": "Parse Float",
+        "func": "msg.payload = parseFloat(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "x": 400,
+        "y": 100,
+        "wires": [
+            [
+                "t_gauge"
+            ]
+        ]
+    },
+    {
+        "id": "t_gauge",
+        "type": "ui_gauge",
+        "z": "tab_tugas",
+        "name": "Suhu",
+        "group": "t_grp_mon",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "gtype": "gage",
+        "title": "Suhu (°C)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "x": 620,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "t_switch",
+        "type": "ui_switch",
+        "z": "tab_tugas",
+        "name": "Relay (GPIO 26)",
+        "label": "Relay",
+        "tooltip": "ON/OFF relay",
+        "group": "t_grp_kon",
+        "order": 1,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "decouple": "false",
+        "topic": "iot/2410020059/aktuator/relay",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 180,
+        "y": 200,
+        "wires": [
+            [
+                "t_out"
+            ]
+        ]
+    },
+    {
+        "id": "t_slider",
+        "type": "ui_slider",
+        "z": "tab_tugas",
+        "name": "PWM LED (GPIO 2)",
+        "label": "PWM LED (0-255)",
+        "tooltip": "",
+        "group": "t_grp_kon",
+        "order": 2,
+        "width": "6",
+        "height": "1",
+        "passthru": false,
+        "outs": "end",
+        "topic": "iot/2410020059/aktuator/pwm",
+        "topicType": "str",
+        "min": 0,
+        "max": 255,
+        "step": 1,
+        "x": 190,
+        "y": 260,
+        "wires": [
+            [
+                "t_out"
+            ]
+        ]
+    },
+    {
+        "id": "t_out",
+        "type": "mqtt out",
+        "z": "tab_tugas",
+        "name": "Perintah ke Perangkat",
+        "topic": "",
+        "qos": "0",
+        "retain": "false",
+        "broker": "mqtt_broker_tugas",
+        "x": 450,
+        "y": 230,
+        "wires": []
+    },
+    {
+        "id": "t_in_srelay",
+        "type": "mqtt in",
+        "z": "tab_tugas",
+        "name": "Status Relay",
+        "topic": "iot/2410020059/status/relay",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "mqtt_broker_tugas",
+        "inputs": 0,
+        "x": 170,
+        "y": 340,
+        "wires": [
+            [
+                "t_txt_relay"
+            ]
+        ]
+    },
+    {
+        "id": "t_txt_relay",
+        "type": "ui_text",
+        "z": "tab_tugas",
+        "group": "t_grp_kon",
+        "order": 3,
+        "width": "6",
+        "height": "1",
+        "name": "Status Relay",
+        "label": "Status Relay",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 400,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "t_in_spwm",
+        "type": "mqtt in",
+        "z": "tab_tugas",
+        "name": "Status PWM",
+        "topic": "iot/2410020059/status/pwm",
+        "qos": "0",
+        "datatype": "auto",
+        "broker": "mqtt_broker_tugas",
+        "inputs": 0,
+        "x": 170,
+        "y": 400,
+        "wires": [
+            [
+                "t_txt_pwm"
+            ]
+        ]
+    },
+    {
+        "id": "t_txt_pwm",
+        "type": "ui_text",
+        "z": "tab_tugas",
+        "group": "t_grp_kon",
+        "order": 4,
+        "width": "6",
+        "height": "1",
+        "name": "Status PWM",
+        "label": "Status PWM",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 400,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "mqtt_broker_tugas",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Lokal (Tugas)",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "NodeRED-Tugas",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "t_grp_mon",
+        "type": "ui_group",
+        "name": "Monitoring",
+        "tab": "t_tab",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "t_grp_kon",
+        "type": "ui_group",
+        "name": "Kontrol",
+        "tab": "t_tab",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "t_tab",
+        "type": "ui_tab",
+        "name": "Tugas Individu",
+        "icon": "dashboard",
+        "order": 2,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "15f68aab7163c6b3",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
